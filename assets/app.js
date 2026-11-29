@@ -101,6 +101,7 @@
         if (key === 'dataTip') node.setAttribute('data-tip', String(value));
         else if (key === 'dataTipColor') node.setAttribute('data-tip-color', String(value));
         else if (key === 'dataYear') node.setAttribute('data-year', String(value));
+        else if (key === 'dataUtTarget') node.setAttribute('data-ut-target', String(value));
         else node.setAttribute(key, String(value));
       });
     }
@@ -452,7 +453,7 @@
     var iconPerson = '<span class="kpi-icon kpi-icon-green" aria-hidden="true"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="6.5" r="3"/><path d="M4.2 16.5a5.8 5.8 0 0 1 11.6 0"/></svg></span>';
 
     grid.innerHTML =
-      '<article class="kpi-card">' +
+      '<article class="kpi-card" data-ut-target="kpi:terkelola">' +
         '<div class="kpi-top"><span class="kpi-label">Tercatat Terkelola</span>' + iconCheck + '</div>' +
         '<div>' +
           '<div class="kpi-value-wrap"><strong class="kpi-value">' + idNum(pct, 1) + '%</strong></div>' +
@@ -466,7 +467,7 @@
         '<div class="kpi-footer">' + kelolaPill + '</div>' +
       '</article>' +
 
-      '<article class="kpi-card">' +
+      '<article class="kpi-card" data-ut-target="kpi:timbulan">' +
         '<div class="kpi-top"><span class="kpi-label">Total Timbulan Sampah</span>' + iconVolume + '</div>' +
         '<div>' +
           '<div class="kpi-value-wrap"><strong class="kpi-value">' + idNum(total, 0) + '</strong><span class="kpi-unit">ton/thn</span></div>' +
@@ -476,7 +477,7 @@
         '<div class="kpi-footer">' + timbulanPill + '</div>' +
       '</article>' +
 
-      '<article class="kpi-card">' +
+      '<article class="kpi-card" data-ut-target="kpi:belum">' +
         '<div class="kpi-top"><span class="kpi-label">Belum Tercatat Terkelola</span>' + iconGap + '</div>' +
         '<div>' +
           '<div class="kpi-value-wrap"><strong class="kpi-value">' + idNum(belum, 0) + '</strong><span class="kpi-unit">ton/thn</span></div>' +
@@ -486,7 +487,7 @@
         '<div class="kpi-footer">' + belumPill + '</div>' +
       '</article>' +
 
-      '<article class="kpi-card">' +
+      '<article class="kpi-card" data-ut-target="kpi:kapita">' +
         '<div class="kpi-top"><span class="kpi-label">Timbulan per Kapita</span>' + iconPerson + '</div>' +
         '<div>' +
           '<div class="kpi-value-wrap"><strong class="kpi-value">' + idNum(perCapita, 2) + '</strong><span class="kpi-unit">kg/hr</span></div>' +
@@ -783,6 +784,7 @@
           'class': 'chart-point' + (selected ? ' point-selected' : ''),
           role: 'button', tabindex: '0',
           dataYear: year,
+          dataUtTarget: config.utChart && series.utKey ? ('chart:' + config.utChart + ':' + series.utKey + ':' + year) : null,
           dataTipColor: series.color,
           'aria-label': series.name + ' ' + year + ': ' + tipValue + (isReviewYear(year) && config.dashedBreak !== false ? ', perlu tinjau' : ''),
           dataTip: series.name + '\nTahun: ' + year + '\nNilai: ' + tipValue +
@@ -834,9 +836,10 @@
       height: 276,
       forceZero: true,
       gapArea: true,
+      utChart: 'timbulan',
       series: [
-        { name: 'Timbulan sampah', color: C.timbulan, values: DATA.years.map(function (year) { return kpiAt(year).timbulan_tahunan_ton; }) },
-        { name: 'Tercatat terkelola', color: C.terkelola, values: DATA.years.map(function (year) { return kpiAt(year).terkelola_tahunan_ton; }) }
+        { name: 'Timbulan sampah', utKey: 'timbulan', color: C.timbulan, values: DATA.years.map(function (year) { return kpiAt(year).timbulan_tahunan_ton; }) },
+        { name: 'Tercatat terkelola', utKey: 'terkelola', color: C.terkelola, values: DATA.years.map(function (year) { return kpiAt(year).terkelola_tahunan_ton; }) }
       ],
       tickFormat: function (value) { return idNum(value / 1000, 0) + ' rb'; },
       tipFormat: function (value) { return idNum(value, 2) + ' ton'; },
@@ -863,14 +866,17 @@
       softArea: true,
       showBreakBand: false,
       dashedBreak: false,
+      utChart: 'indeks',
       series: [
         {
           name: 'Indeks timbulan',
+          utKey: 'timbulan',
           color: C.timbulan,
           values: DATA.years.map(function (year) { return (kpiAt(year).timbulan_tahunan_ton / base.timbulan_tahunan_ton) * 100; })
         },
         {
           name: 'Indeks penduduk',
+          utKey: 'penduduk',
           color: C.penduduk,
           values: DATA.years.map(function (year) { return (kpiAt(year).jumlah_penduduk_jiwa / base.jumlah_penduduk_jiwa) * 100; })
         }
@@ -954,6 +960,7 @@
         'class': barClass,
         role: 'button', tabindex: '0',
         dataYear: year,
+        dataUtTarget: 'chart:kelola:' + year,
         dataTipColor: review ? '#94A3B8' : C.terkelola,
         'aria-label': 'Tahun ' + year + ': ' + idNum(value, 1) + '% sampah tercatat terkelola' + (review ? ', perlu tinjau' : '') + '. Klik untuk memilih tahun ini.',
         dataTip: tip
@@ -1052,6 +1059,7 @@
         var na = el('path', {
           d: roundedRightRectPath(P.left, centerY - barHeight / 2, naWidth, barHeight, 4),
           'class': 'bar-na', role: 'img', tabindex: '0',
+          dataUtTarget: 'chart:komposisi:' + label,
           dataTipColor: '#94A3B8',
           'aria-label': label + ' ' + state.year + ': tidak tersedia di sumber',
           dataTip: label + ' (' + state.year + ')\nStatus: NA — tidak tersedia di sumber'
@@ -1072,6 +1080,7 @@
         d: roundedRightRectPath(P.left, centerY - barHeight / 2, Math.max(4, x(row.persen) - P.left), barHeight, 4),
         'class': barClass,
         role: 'img', tabindex: '0',
+        dataUtTarget: 'chart:komposisi:' + label,
         dataTipColor: tipColor,
         'aria-label': label + ' ' + state.year + ': ' + idNum(row.persen, 2) + '%' + (isFocus ? ', kategori fokus' : ''),
         dataTip: label + ' (' + state.year + ')\nKomposisi: ' + idNum(row.persen, 2) + '%' +
@@ -1171,7 +1180,7 @@
     } else {
       tbody.innerHTML = pageRows.map(function (row) {
         if (row.persen === null) {
-          return '<tr class="row-na">' +
+          return '<tr class="row-na" data-ut-target="row:komposisi:' + escapeHtml(row.kategori) + '">' +
             '<td>' + escapeHtml(row.kategori) + '</td>' +
             '<td class="num">—</td>' +
             '<td class="cell-bar"><span class="pill pill-neutral">NA</span></td>' +
@@ -1182,7 +1191,7 @@
         var barColor = row.kategori === 'Sisa Makanan' ? C.focus :
           row.kategori === 'Plastik' ? C.plastik : C.other;
         var widthPct = Math.max(2, (row.persen / maxVal) * 100);
-        return '<tr class="' + (isFocus ? 'row-focus' : '') + '">' +
+        return '<tr class="' + (isFocus ? 'row-focus' : '') + '" data-ut-target="row:komposisi:' + escapeHtml(row.kategori) + '">' +
           '<td>' + escapeHtml(row.kategori) + '</td>' +
           '<td class="num">' + idNum(row.persen, 2) + '%</td>' +
           '<td class="cell-bar"><div class="inline-bar-track"><span class="inline-bar-fill" style="width:' + widthPct.toFixed(1) + '%;background:' + barColor + '"></span></div></td>' +
@@ -1241,7 +1250,7 @@
         : year === BASE_YEAR
           ? '<span class="pill pill-neutral">Tahun dasar</span>'
           : '<span class="pill pill-success">Sebanding</span>';
-      return '<tr class="' + (active ? 'is-active' : '') + '" data-row-year="' + year + '" tabindex="0" aria-label="Pilih tahun ' + year + '">' +
+      return '<tr class="' + (active ? 'is-active' : '') + '" data-row-year="' + year + '" data-ut-target="row:yearly:' + year + '" tabindex="0" aria-label="Pilih tahun ' + year + '">' +
         '<td>' + year + (review ? '*' : '') + '</td>' +
         '<td class="num">' + idNum(k.timbulan_tahunan_ton, 0) + '</td>' +
         '<td class="num">' + idNum(k.pengurangan_tahunan_ton, 0) + '</td>' +
@@ -1325,6 +1334,7 @@
         fill: segment.color,
         'class': 'donut-seg donut-' + segment.key,
         role: 'img', tabindex: '0',
+        dataUtTarget: 'chart:donut:' + segment.key,
         dataTipColor: segment.color,
         'aria-label': segment.name + ': ' + idNum(segment.value, 2) + ' ton (' + idNum(segment.pct, 1) + '%)',
         dataTip: segment.name + ' (' + state.year + ')\nVolume: ' + idNum(segment.value, 0) + ' ton\nProporsi: ' + idNum(segment.pct, 1) + '%'
@@ -1362,15 +1372,15 @@
     renderDonut();
 
     var rows = [
-      ['Jalur Pengurangan', idNum(cur.pengurangan_tahunan_ton, 0) + ' ton (' + idNum(cur.persen_pengurangan, 1) + '%)', false, C.pengurangan],
-      ['Jalur Penanganan', idNum(cur.penanganan_tahunan_ton, 0) + ' ton (' + idNum(cur.persen_penanganan, 1) + '%)', false, C.penanganan],
-      ['Total Tercatat Terkelola', idNum(cur.terkelola_tahunan_ton, 0) + ' ton (' + idNum(cur.persen_kelola, 1) + '%)', true, null],
-      ['Belum Tercatat', idNum(cur.belum_terkelola_tahunan_ton, 0) + ' ton (' + idNum(ratio, 1) + '%)', false, C.donutBelum]
+      ['Jalur Pengurangan', idNum(cur.pengurangan_tahunan_ton, 0) + ' ton (' + idNum(cur.persen_pengurangan, 1) + '%)', false, C.pengurangan, 'breakdown:pengurangan'],
+      ['Jalur Penanganan', idNum(cur.penanganan_tahunan_ton, 0) + ' ton (' + idNum(cur.persen_penanganan, 1) + '%)', false, C.penanganan, 'breakdown:penanganan'],
+      ['Total Tercatat Terkelola', idNum(cur.terkelola_tahunan_ton, 0) + ' ton (' + idNum(cur.persen_kelola, 1) + '%)', true, null, 'breakdown:terkelola'],
+      ['Belum Tercatat', idNum(cur.belum_terkelola_tahunan_ton, 0) + ' ton (' + idNum(ratio, 1) + '%)', false, C.donutBelum, 'breakdown:belum']
     ];
 
     var html = rows.map(function (row) {
       var dot = row[3] ? '<span class="bk-dot" style="background:' + row[3] + '" aria-hidden="true"></span>' : '';
-      return '<div class="breakdown-row' + (row[2] ? ' is-total' : '') + '">' +
+      return '<div class="breakdown-row' + (row[2] ? ' is-total' : '') + '" data-ut-target="' + row[4] + '">' +
         '<span class="breakdown-label">' + dot + row[0] + '</span>' +
         '<span>' + row[1] + '</span></div>';
     }).join('');
@@ -1405,7 +1415,7 @@
     var body = byId('validasiBody');
     if (!body) return;
     body.innerHTML = (DATA.validasi || []).map(function (row) {
-      return '<tr><td>' + escapeHtml(row.pemeriksaan) + '</td><td>' + badgeFor(row.status) +
+      return '<tr data-ut-target="validasi:' + escapeHtml(row.pemeriksaan) + '"><td>' + escapeHtml(row.pemeriksaan) + '</td><td>' + badgeFor(row.status) +
         '</td><td>' + escapeHtml(row.hasil) + '</td></tr>';
     }).join('');
   }
@@ -1834,6 +1844,11 @@
     setYear(initial === null ? LATEST_YEAR : initial, { updateUrl: true, replace: true });
     observeCharts();
   }
+
+  window.DASHBOARD_UT_API = {
+    getYear: function () { return state.year; },
+    setYear: function (year) { setYear(year, { updateUrl: true }); }
+  };
 
   init();
 })();

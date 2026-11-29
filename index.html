@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261121-2" />
+  <link rel="stylesheet" href="assets/styles.css?v=20261129" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
@@ -44,6 +44,13 @@
         <label class="sr-only" for="yearSelect">Pilih tahun</label>
         <select id="yearSelect" class="year-select-mobile" aria-label="Pilih tahun untuk seluruh dashboard"></select>
         <div class="header-actions">
+          <button id="utOpenBtn" type="button" class="btn-ghost btn-ut-trigger" title="Buka Mode Uji Usability (Task &amp; Timer)">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="10" cy="11" r="6.5" />
+              <path d="M10 7.8V11l2.2 1.4M8 2.5h4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Uji Usability</span>
+          </button>
           <button id="glossaryToggle" type="button" class="btn-ghost" aria-expanded="false" aria-controls="detailsPanel">Glosarium</button>
           <button id="detailsToggle" type="button" class="btn-outline" aria-expanded="false" aria-controls="detailsPanel">
             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -341,6 +348,7 @@
   </footer>
 
   <script src="assets/data.js"></script>
-  <script src="assets/app.js?v=20261121-2"></script>
+  <script src="assets/app.js?v=20261129"></script>
+  <script src="assets/usability-test.js?v=20261129"></script>
 </body>
 </html>
