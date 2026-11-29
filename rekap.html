@@ -91,8 +91,7 @@
                   <th scope="col">Waktu Masuk (WIB)</th>
                   <th scope="col">Nama &amp; Peran</th>
                   <th scope="col">Kesediaan</th>
-                  <th scope="col">Task 1 (Anomali)</th>
-                  <th scope="col">Task 2 (NA 2021)</th>
+                  <th scope="col">Rincian Task 1–5</th>
                   <th scope="col" class="num">Total Waktu</th>
                   <th scope="col" class="num">Skor SUS</th>
                   <th scope="col">Komentar</th>
@@ -146,7 +145,10 @@
 
         var avgSus = n ? list.reduce(function (s, r) { return s + (Number(r.summary && r.summary.susScore) || 0); }, 0) / n : 0;
         var avgMs = n ? list.reduce(function (s, r) { return s + (Number(r.summary && r.summary.totalMs) || 0); }, 0) / n : 0;
-        var totalTasks = n * 2;
+        var totalTasks = list.reduce(function (s, r) {
+          var tc = (r.summary && r.summary.taskCount) || (r.tasks && r.tasks.length) || 0;
+          return s + tc;
+        }, 0);
         var passedTasks = list.reduce(function (s, r) { return s + (Number(r.summary && r.summary.passedCount) || 0); }, 0);
         var passRate = totalTasks ? (passedTasks / totalTasks) * 100 : 0;
         var avgErr = n ? list.reduce(function (s, r) { return s + (Number(r.summary && r.summary.totalErrors) || 0); }, 0) / n : 0;
@@ -159,25 +161,28 @@
 
         var tbody = byId('rekapBody');
         if (!n) {
-          tbody.innerHTML = '<tr><td colspan="9" class="table-empty">Belum ada responden yang mengirimkan hasil pengujian.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="table-empty">Belum ada responden yang mengirimkan hasil pengujian.</td></tr>';
           return;
         }
 
         tbody.innerHTML = list.map(function (item) {
-          var t1 = (item.tasks && item.tasks[0]) || {};
-          var t2 = (item.tasks && item.tasks[1]) || {};
+          var tasks = item.tasks || [];
           var sum = item.summary || {};
           var resp = item.respondent || {};
-          var t1Pill = t1.status === 'Berhasil' ? '<span class="pill pill-success">Berhasil</span>' : '<span class="pill pill-danger">Gagal</span>';
-          var t2Pill = t2.status === 'Berhasil' ? '<span class="pill pill-success">Berhasil</span>' : '<span class="pill pill-danger">Gagal</span>';
+          var tasksHtml = tasks.map(function (t, idx) {
+            var cls = t.status === 'Berhasil' ? 'pill-success' : 'pill-danger';
+            return '<div style="display:flex;align-items:center;gap:6px;margin:2px 0;white-space:nowrap;">' +
+              '<span class="pill ' + cls + '">T' + (t.index || (idx + 1)) + ': ' + esc(t.status || '—') + '</span>' +
+              '<span class="ut-stat-task-code">' + fmtSec(t.durationMs) + ' · ' + (t.errors || 0) + ' err</span>' +
+            '</div>';
+          }).join('');
           var susVal = sum.susScore !== undefined && sum.susScore !== null ? Number(sum.susScore).toFixed(1).replace('.', ',') : '—';
 
           return '<tr>' +
             '<td>' + esc(fmtWib(item.received_at || item.finishedAt)) + '</td>' +
             '<td><strong>' + esc(resp.name) + '</strong><div class="ut-stat-task-code">' + esc(resp.role || '') + '</div></td>' +
             '<td>' + (resp.consent ? '<span class="pill pill-success">Ya</span>' : '<span class="pill pill-danger">Tidak</span>') + '</td>' +
-            '<td>' + t1Pill + '<div class="ut-stat-task-code">' + fmtSec(t1.durationMs) + ' · ' + (t1.errors || 0) + ' err</div></td>' +
-            '<td>' + t2Pill + '<div class="ut-stat-task-code">' + fmtSec(t2.durationMs) + ' · ' + (t2.errors || 0) + ' err</div></td>' +
+            '<td>' + (tasksHtml || '—') + '</td>' +
             '<td class="num"><strong>' + fmtSec(sum.totalMs) + '</strong><div class="ut-stat-task-code">' + (sum.totalErrors || 0) + ' err</div></td>' +
             '<td class="num"><strong>' + susVal + '</strong></td>' +
             '<td class="rekap-comment">' + esc(item.comment || '—') + '</td>' +

@@ -18,13 +18,39 @@
     },
     {
       id: 'task-2',
-      code: 'Tugas 2 · CBQ 2 (Komposisi & Data Kosong)',
+      code: 'Tugas 2 · CBQ 1 (Kesenjangan)',
+      title: 'Identifikasi Sampah Belum Tercatat (2025)',
+      prompt: 'Pastikan filter aktif di tahun <strong>2025</strong>, lalu klik kartu atau komponen grafik yang menunjukkan volume/proporsi sampah yang <strong>belum tercatat terkelola</strong> (167.076 ton / 38,4%).',
+      hint: 'Cek kartu KPI ke-3 ("Belum Tercatat Terkelola") atau segmen abu-abu pada grafik Donut.',
+      requiredYear: 2025,
+      wrongYearMsg: 'Filter tahun saat ini bukan 2025. Pilih tahun 2025 terlebih dahulu sebelum memilih komponen belum tercatat.',
+      targets: ['kpi:belum', 'chart:donut:belum', 'breakdown:belum']
+    },
+    {
+      id: 'task-3',
+      code: 'Tugas 3 · CBQ 2 (Komposisi & Data Kosong)',
       title: 'Cari Kategori Berstatus NA pada Tahun 2021',
       prompt: 'Ubah filter tahun ke <strong>2021</strong>, lalu temukan dan klik kategori sampah yang berstatus <strong>NA (tidak tersedia di sumber)</strong> pada grafik atau tabel komposisi.',
       hint: 'Klik tombol tahun 2021 di header terlebih dahulu, lalu cek bagian paling bawah grafik "Komposisi Jenis Sampah" atau filter "NA" di tabel.',
       requiredYear: 2021,
       wrongYearMsg: 'Anda belum berada di tahun 2021. Ubah filter tahun ke 2021 terlebih dahulu (pada 2025 Kayu Ranting bernilai 2,0%).',
       targets: ['chart:komposisi:Kayu Ranting', 'row:komposisi:Kayu Ranting']
+    },
+    {
+      id: 'task-4',
+      code: 'Tugas 4 · CBQ 5 (Indeks Pertumbuhan)',
+      title: 'Indikator yang Tumbuh Lebih Cepat (2025)',
+      prompt: 'Pada grafik <strong>Indeks Timbulan vs Penduduk (2021 = 100)</strong>, klik titik tahun <strong>2025</strong> pada garis indikator yang tumbuh lebih cepat (+3,98%).',
+      hint: 'Perhatikan grafik "Indeks Timbulan vs Penduduk" di kanan bawah, lalu klik titik tahun 2025 pada garis berwarna jingga (Penduduk).',
+      targets: ['chart:indeks:penduduk:2025']
+    },
+    {
+      id: 'task-5',
+      code: 'Tugas 5 · Audit Validasi (Details on Demand)',
+      title: 'Temukan Pemeriksaan Berstatus PERLU TINJAU',
+      prompt: 'Buka panel <strong>Catatan &amp; Sumber</strong>, lalu temukan dan klik baris hasil validasi yang berstatus <strong>PERLU TINJAU</strong> pada tabel validasi.',
+      hint: 'Klik tombol "Catatan & Sumber" di pojok kanan atas, gulir ke bagian paling bawah panel, lalu klik baris berstatus PERLU TINJAU.',
+      targets: ['validasi:Keterbandingan definisi capaian 2024–2025']
     }
   ];
 
@@ -666,7 +692,7 @@
         '<div class="ut-stats-head">' +
           '<span class="ut-modal-badge">Langkah Terakhir · Kuesioner SUS (<span id="utSusCounter">' + answeredCount + '</span>/' + SUS_ITEMS.length + ')</span>' +
           '<h2 id="utSusTitle" class="ut-modal-title" style="margin-top:8px;">Penilaian Pengalaman Pengguna (SUS)</h2>' +
-          '<p class="ut-modal-desc" style="margin-top:4px;">Kedua tugas telah selesai! Pilih skala <strong>1 (Sangat Tidak Setuju)</strong> hingga <strong>5 (Sangat Setuju)</strong> sesuai pengalaman Anda menggunakan dashboard.</p>' +
+          '<p class="ut-modal-desc" style="margin-top:4px;">Seluruh ' + TASKS.length + ' tugas telah selesai! Pilih skala <strong>1 (Sangat Tidak Setuju)</strong> hingga <strong>5 (Sangat Setuju)</strong> sesuai pengalaman Anda menggunakan dashboard.</p>' +
         '</div>' +
         '<div class="ut-sus-list">' + itemsHtml + '</div>' +
         '<div class="ut-field">' +
