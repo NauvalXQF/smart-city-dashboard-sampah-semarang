@@ -575,7 +575,7 @@
         '<div id="utGateError" class="ut-inline-error" hidden></div>' +
         '<div class="ut-modal-actions is-between">' +
           '<button type="button" class="ut-btn-secondary" data-ut-action="dismiss">Jelajah Dashboard Biasa</button>' +
-          '<button type="button" class="ut-btn-primary" data-ut-action="begin">Mulai Pengujian →</button>' +
+          '<button type="button" class="ut-btn-primary" data-ut-action="begin">Mulai Pengujian</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -661,7 +661,7 @@
         '<div class="ut-hud-status"><span><strong>Petunjuk:</strong> ' + escapeHtml(task.hint) + '</span></div>' +
         '<div class="ut-modal-actions is-between">' +
           '<span class="ut-error-count has-errors">Total error task ini: ' + utState.timer.currentErrors + '</span>' +
-          '<button type="button" class="ut-btn-primary" data-ut-action="resume">Lanjut →</button>' +
+          '<button type="button" class="ut-btn-primary" data-ut-action="resume">Lanjut</button>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -702,7 +702,7 @@
         '<div id="utSusError" class="ut-inline-error" hidden></div>' +
         '<div class="ut-modal-actions is-between">' +
           '<span class="ut-stat-sub">Responden: <strong>' + escapeHtml(utState.respondent) + '</strong></span>' +
-          '<button type="button" class="ut-btn-primary" data-ut-action="submit-sus">Kirim Jawaban &amp; Lihat Statistik →</button>' +
+          '<button type="button" class="ut-btn-primary" data-ut-action="submit-sus">Kirim Jawaban &amp; Lihat Statistik</button>' +
         '</div>' +
       '</div>' +
     '</div>';
