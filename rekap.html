@@ -47,7 +47,8 @@
       </div>
 
       <div class="rekap-actions">
-        <a href="index.html" class="btn-outline" style="text-decoration:none;">← Kembali ke Dashboard</a>
+        <span id="liveBadge" class="pill pill-success" hidden>Live · auto-update 5 dtk</span>
+        <a href="index.html" class="btn-outline" style="text-decoration:none;">Kembali ke Dashboard</a>
         <button id="rekapRefreshBtn" type="button" class="btn-outline" hidden>Muat Ulang</button>
         <button id="rekapCsvBtn" type="button" class="ut-btn-primary ut-btn-sm" hidden>Unduh CSV Gabungan</button>
       </div>
@@ -110,7 +111,9 @@
     (function () {
       'use strict';
       var PIN_KEY = 'ut_admin_pin_semarang';
+      var API_BASE = (window.location.hostname === 'dashboard-sampah.opankcs.com') ? '' : 'https://dashboard-sampah.opankcs.com';
       var activePin = '';
+      var pollTimer = null;
 
       function byId(id) { return document.getElementById(id); }
       function esc(v) {
@@ -191,9 +194,9 @@
         }).join('');
       }
 
-      function loadResults(pin) {
+      function loadResults(pin, silent) {
         var errEl = byId('pinError');
-        return fetch('/api/results', { headers: { 'X-Admin-Pin': pin } })
+        return fetch(API_BASE + '/api/results', { headers: { 'X-Admin-Pin': pin } })
           .then(function (res) {
             return res.json().then(function (data) {
               if (!res.ok || !data.ok) throw new Error(data.error || 'PIN salah');
@@ -203,11 +206,18 @@
               byId('rekapContent').hidden = false;
               byId('rekapRefreshBtn').hidden = false;
               byId('rekapCsvBtn').hidden = false;
+              byId('liveBadge').hidden = false;
               errEl.hidden = true;
               renderAll(data.items || []);
+              if (!pollTimer) {
+                pollTimer = setInterval(function () {
+                  if (activePin && !document.hidden) loadResults(activePin, true);
+                }, 5000);
+              }
             });
           })
           .catch(function (err) {
+            if (silent) return;
             errEl.textContent = err.message || 'Gagal memuat data';
             errEl.hidden = false;
             byId('pinGate').hidden = false;
@@ -226,7 +236,7 @@
 
       byId('rekapCsvBtn').addEventListener('click', function () {
         if (!activePin) return;
-        fetch('/api/results.csv', { headers: { 'X-Admin-Pin': activePin } })
+        fetch(API_BASE + '/api/results.csv', { headers: { 'X-Admin-Pin': activePin } })
           .then(function (res) {
             if (!res.ok) throw new Error('Gagal mengunduh CSV');
             return res.blob();
@@ -248,7 +258,7 @@
         if (!btn || !activePin) return;
         var id = btn.getAttribute('data-del-id');
         if (!confirm('Hapus data responden ini?')) return;
-        fetch('/api/results?id=' + encodeURIComponent(id), {
+        fetch(API_BASE + '/api/results?id=' + encodeURIComponent(id), {
           method: 'DELETE',
           headers: { 'X-Admin-Pin': activePin }
         }).then(function () { loadResults(activePin); });

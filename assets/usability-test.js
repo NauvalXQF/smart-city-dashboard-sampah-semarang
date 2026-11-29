@@ -69,7 +69,8 @@
   ];
 
   var SESSION_DISMISS_KEY = 'ut_semarang_dismissed';
-  var API_ENDPOINT = '/api/results';
+  var API_BASE = (window.location.hostname === 'dashboard-sampah.opankcs.com') ? '' : 'https://dashboard-sampah.opankcs.com';
+  var API_ENDPOINT = API_BASE + '/api/results';
 
   // State machine: NORMAL | GATE | READY | RUNNING | PAUSED_ERROR | TASK_DONE | SUS_FORM | SUMMARY
   var utState = {
